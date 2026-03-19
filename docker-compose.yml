@@ -1,0 +1,100 @@
+services:
+  # MQTT broker
+  mqtt-broker:
+    image: eclipse-mosquitto
+    container_name: mqtt-broker
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+
+  # RabbitMQ broker
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  # PostgreSQL
+  db:
+    image: postgres:15
+    container_name: postgres-db
+    restart: always
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: vehicle_fariz
+    ports:
+      - "5432:5432"
+
+  # Pgadmin
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+
+  # Publisher service
+  publisher:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ./publisher-app
+    depends_on:
+      - mqtt-broker
+
+  # Subscriber service
+  subscriber:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ./subscriber-app
+    depends_on:
+      - mqtt-broker
+      - rabbitmq
+
+  # REST API (Gin + GORM)
+  restapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ./restapi-app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mqtt-broker
+      - rabbitmq
+      - db
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASS: password
+      DB_NAME: vehicle_fariz
+      DB_PORT: 5432
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      MQTT_BROKER: tcp://mqtt-broker:1883
+
+  # RabbitMQ producer
+  rabbitmq-producer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ./rabbitmq-app
+    depends_on:
+      - rabbitmq
+      - subscriber
+
+  # RabbitMQ consumer
+  consume-rabbitmq:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ./consume-rabbitmq-app
+    depends_on:
+      - rabbitmq

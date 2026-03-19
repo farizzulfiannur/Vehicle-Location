@@ -1,0 +1,61 @@
+{
+  "info": {
+    "_postman_id": "dd623684-208d-49c3-8aa1-f9a51efa6f8f",
+    "name": "Vehicle-Location-Fariz",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "47282955",
+    "_collection_link": "https://go.postman.co/collection/47282955-dd623684-208d-49c3-8aa1-f9a51efa6f8f?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "All Vehicle",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "// {\"B123XY1\", \"B234XY2\", \"B345XY3\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/vehicle",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "vehicle"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Last Location Vehicle",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "History Vehicle",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    }
+  ]
+}
